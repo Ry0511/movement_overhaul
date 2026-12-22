@@ -1,0 +1,8 @@
+{
+  "include": ["scripts", "src/py"],
+  "pythonVersion": "3.14",
+  "pythonPlatform": "Windows",
+  "typeCheckingMode": "strict",
+  "reportMissingTypeStubs": false,
+  "reportMissingModuleSource": false
+}
