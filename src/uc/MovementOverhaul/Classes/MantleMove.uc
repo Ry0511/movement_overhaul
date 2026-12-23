@@ -5,7 +5,7 @@ class MantleMove extends Object
 // | SETTINGS |
 ////////////////////////////////////////////////////////////////////////////////
 
-const MAX_STALLS = 3;
+const MAX_BLOCKED_TIME = 0.08;
 const MAX_DRIFT = 16.0;
 const MAX_CORRECTION_SPEED = 3000.0;
 const SHORTEST_SEGMENT_TIME = 0.06;
@@ -43,7 +43,7 @@ var float RiseTime;
 var float PullTime;
 var float ElapsedTime;
 var Vector ExpectedLocation;
-var int Stalls;
+var float BlockedTime;
 
 ////////////////////////////////////////////////////////////////////////////////
 // | PUBLIC API |
@@ -87,13 +87,17 @@ function Update(float DeltaTime) {
 		LetGo();
 		return;
 	}
-	if (ElapsedTime >= (RiseTime + PullTime)) {
-		StandUp();
+	TimeBlockage(DeltaTime);
+	if (BlockedTime >= MAX_BLOCKED_TIME) {
+		LetGo();
 		return;
 	}
-	CountStalls();
-	if (Stalls >= MAX_STALLS) {
-		LetGo();
+	if (ElapsedTime >= (RiseTime + PullTime)) {
+		if (BlockedTime > 0.0) {
+			LetGo();
+		} else {
+			StandUp();
+		}
 		return;
 	}
 
@@ -139,11 +143,11 @@ function LetGo() {
 	Outer.GotoState('PlayerWalking');
 }
 
-function CountStalls() {
+function TimeBlockage(float DeltaTime) {
 	if (VSize(ClimbingPawn.Location - ExpectedLocation) > MAX_DRIFT) {
-		Stalls++;
+		BlockedTime += DeltaTime;
 	} else {
-		Stalls = 0;
+		BlockedTime = 0.0;
 	}
 }
 
@@ -173,7 +177,7 @@ function PlanClimb() {
 
 	ElapsedTime = 0.0;
 	ExpectedLocation = StartLocation;
-	Stalls = 0;
+	BlockedTime = 0.0;
 }
 
 function float SegmentTime(Vector Distance, Vector FirstVelocity, Vector LastVelocity) {

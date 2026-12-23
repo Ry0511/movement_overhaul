@@ -10,6 +10,7 @@ var SlideMove Slide;
 var SlopeGrip Grip;
 var MantleMove Mantle;
 var LedgeFinder Ledges;
+var WeaponHolster Holster;
 var WeaponBobFade BobFade;
 var WeaponPose Pose;
 
@@ -23,6 +24,7 @@ simulated event PostBeginPlay() {
 	Grip = new(self) class'SlopeGrip';
 	Mantle = new(self) class'MantleMove';
 	Ledges = new(self) class'LedgeFinder';
+	Holster = new(self) class'WeaponHolster';
 	BobFade = new(self) class'WeaponBobFade';
 	Pose = new(self) class'WeaponPose';
 }
@@ -170,11 +172,17 @@ state Mantling extends PlayerWalking {
 	event BeginState(name PreviousStateName) {
 		super.BeginState(PreviousStateName);
 		Mantle.Begin();
+		Holster.Lower();
 	}
 
 	event EndState(name NextStateName) {
 		super.EndState(NextStateName);
 		Mantle.End();
+		Holster.Raise();
+	}
+
+	function bool CanPerformWeaponAction(optional byte FireModeNum) {
+		return false;
 	}
 }
 
