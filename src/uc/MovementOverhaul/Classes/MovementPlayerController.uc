@@ -8,6 +8,8 @@ class MovementPlayerController extends WillowPlayerController
 var bool bEnabled;
 var Pawn ForcedPawn;
 var SlideMove Slide;
+var WeaponBobFade BobFade;
+var WeaponPose Pose;
 
 ////////////////////////////////////////////////////////////////////////////////
 // | SETUP |
@@ -16,12 +18,20 @@ var SlideMove Slide;
 simulated event PostBeginPlay() {
 	super.PostBeginPlay();
 	Slide = new(self) class'SlideMove';
+	BobFade = new(self) class'WeaponBobFade';
+	Pose = new(self) class'WeaponPose';
+}
+
+event Destroyed() {
+	Pose.PutBack();
+	super.Destroyed();
 }
 
 function SetEnabled(bool bEnable) {
 	bEnabled = bEnable;
 	if (!bEnable) {
 		ReleaseVelocity();
+		Pose.PutBack();
 	}
 }
 
@@ -77,6 +87,8 @@ state PlayerWalking {
 			return;
 		}
 		Slide.CarrySpeed(DeltaTime);
+		BobFade.Update(DeltaTime, false);
+		Pose.Update(DeltaTime, false);
 		super.ProcessMove(DeltaTime, NewAccel, DoubleClickMove, DeltaRot, AnalogPct);
 	}
 
@@ -101,6 +113,23 @@ state Sliding extends PlayerWalking {
 	) {
 		Pawn.Acceleration = NewAccel;
 		Slide.Update(DeltaTime, NewAccel);
+		BobFade.Update(DeltaTime, true);
+		Pose.Update(DeltaTime, true);
+	}
+
+	event BeginState(name PreviousStateName) {
+		super.BeginState(PreviousStateName);
+		StopSkidCameraLurch();
+	}
+
+	simulated exec function EndSprint() {
+		global.EndSprint();
+		StopSkidCameraLurch();
+	}
+
+	function StopSkidCameraLurch() {
+		CurrentLurch.LocMagnitude = 0.0;
+		CurrentLurch.RotMagnitude = 0.0;
 	}
 }
 

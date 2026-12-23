@@ -1,13 +1,15 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 from pathlib import Path
 from tempfile import gettempdir
 
-from mods_base import ObjectFlags, build_mod, get_pc, open_in_mod_dir
+from mods_base import ObjectFlags, build_mod, get_pc, hook, open_in_mod_dir
 from unrealsdk import find_all, find_class, find_object, load_package
+from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
 if TYPE_CHECKING:
+    from BL1.Engine import SkeletalMesh
     from BL1.WillowGame import WillowGameInfo, WillowPlayerController
 
     class MovementPlayerController(WillowPlayerController):
@@ -46,6 +48,18 @@ def set_live_controller_enabled(enabled: bool) -> None:
         cast("MovementPlayerController", pc).SetEnabled(enabled)
 
 
+@hook(f"{PACKAGE}.WeaponPose:PlaceMesh")
+def place_const_mesh_origin(
+    _obj: UObject,
+    args: WrappedStruct,
+    _ret: Any,
+    _func: BoundFunction,
+) -> None:
+    mesh = cast("SkeletalMesh", args.Mesh)
+    mesh.Origin = args.NewOrigin
+    mesh.RotOrigin = args.NewRotation
+
+
 def on_enable() -> None:
     if not is_package_loaded():
         package = load_package(extract_package_from_sdkmod().as_posix())
@@ -54,12 +68,14 @@ def on_enable() -> None:
                 cls.ObjectFlags |= ObjectFlags.KEEP_ALIVE
 
     set_controller_class_for_next_map(f"{PACKAGE}.{CONTROLLER}")
+    place_const_mesh_origin.enable()
     set_live_controller_enabled(True)
 
 
 def on_disable() -> None:
     set_controller_class_for_next_map("WillowGame.WillowPlayerController")
     set_live_controller_enabled(False)
+    place_const_mesh_origin.disable()
 
 
-mod = build_mod(on_enable=on_enable, on_disable=on_disable)
+mod = build_mod(hooks=(), on_enable=on_enable, on_disable=on_disable)
