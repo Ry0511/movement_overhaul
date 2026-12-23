@@ -15,6 +15,7 @@ TUNING: dict[str, tuple[str, dict[str | bool, Values]]] = {
             "Slow": {"BurstSpeed": 600.0, "MaxSpeed": 900.0},
             "Normal": {"BurstSpeed": 750.0, "MaxSpeed": 1100.0},
             "Fast": {"BurstSpeed": 900.0, "MaxSpeed": 1300.0},
+            "Very Fast": {"BurstSpeed": 1050.0, "MaxSpeed": 1500.0},
         },
     ),
     "Slide Length": (
@@ -33,6 +34,7 @@ TUNING: dict[str, tuple[str, dict[str | bool, Values]]] = {
             "Low": {"RisingReach": 100.0, "FallingReach": 150.0},
             "Normal": {"RisingReach": 130.0, "FallingReach": 190.0},
             "High": {"RisingReach": 170.0, "FallingReach": 240.0},
+            "Very High": {"RisingReach": 210.0, "FallingReach": 290.0},
         },
     ),
     "Mantle Speed": (
@@ -41,6 +43,7 @@ TUNING: dict[str, tuple[str, dict[str | bool, Values]]] = {
             "Slow": {"ClimbSpeed": 300.0},
             "Normal": {"ClimbSpeed": 450.0},
             "Fast": {"ClimbSpeed": 650.0},
+            "Very Fast": {"ClimbSpeed": 900.0},
         },
     ),
 }
@@ -63,7 +66,7 @@ SLIDING: tuple[BoolOption | SpinnerOption, ...] = (
     SpinnerOption(
         "Slide Speed",
         "Normal",
-        ["Slow", "Normal", "Fast"],
+        ["Slow", "Normal", "Fast", "Very Fast"],
         on_change_while_enabled=apply_option,
     ),
     SpinnerOption(
@@ -80,13 +83,13 @@ MANTLING: tuple[BoolOption | SpinnerOption, ...] = (
     SpinnerOption(
         "Mantle Height",
         "Normal",
-        ["Low", "Normal", "High"],
+        ["Low", "Normal", "High", "Very High"],
         on_change_while_enabled=apply_option,
     ),
     SpinnerOption(
         "Mantle Speed",
         "Normal",
-        ["Slow", "Normal", "Fast"],
+        ["Slow", "Normal", "Fast", "Very Fast"],
         on_change_while_enabled=apply_option,
     ),
 )
