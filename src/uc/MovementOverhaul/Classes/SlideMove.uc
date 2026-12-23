@@ -22,7 +22,7 @@ var float DownhillPull;
 var float UphillPull;
 var float Steering;
 var float SprintCancelTime;
-var float LandingGraceTime;
+var float GraceTime;
 
 ////////////////////////////////////////////////////////////////////////////////
 // | CURRENT SLIDE |
@@ -42,6 +42,7 @@ var int Stalls;
 
 var byte LastSprintButton;
 var float LastSprintPressTime;
+var float LastSprintTime;
 var float CarryTimeLeft;
 var bool bJustLanded;
 var float LandingTime;
@@ -59,6 +60,7 @@ function bool TryStart() {
 	bCrouchTapped = WasCrouchTapped();
 	bLandedCrouching = bJustLanded && Outer.bDuck != 0;
 	bJustLanded = false;
+	RememberSprint();
 	EntryVelocity = GetEntryVelocity();
 	if (!CanStart(EntryVelocity)
 	  || (!bLandedCrouching && !(bCrouchTapped && IsMovingForwards(EntryVelocity)))
@@ -165,8 +167,21 @@ function bool WasSprintPressed() {
 	return bPressed;
 }
 
+function RememberSprint() {
+	if (Outer.Pawn.bIsSprinting > 0
+	  || CarryTimeLeft > 0.0
+	  || (Outer.Pawn.Physics == PHYS_Falling && WasSprintingRecently())
+	) {
+		LastSprintTime = Outer.WorldInfo.TimeSeconds;
+	}
+}
+
+function bool WasSprintingRecently() {
+	return (Outer.WorldInfo.TimeSeconds - LastSprintTime) <= GraceTime;
+}
+
 function Vector GetEntryVelocity() {
-	if ((Outer.WorldInfo.TimeSeconds - LandingTime) <= LandingGraceTime
+	if ((Outer.WorldInfo.TimeSeconds - LandingTime) <= GraceTime
 	  && VSize2D(LandingVelocity) > VSize2D(Outer.Pawn.Velocity)
 	) {
 		return LandingVelocity;
@@ -178,6 +193,7 @@ function bool CanStart(Vector EntryVelocity) {
 	return bAllowed
 	  && Outer.CanUseMoves()
 	  && Outer.Pawn.Physics == PHYS_Walking
+	  && WasSprintingRecently()
 	  && VSize2D(EntryVelocity) >= TriggerSpeed;
 }
 
@@ -202,6 +218,8 @@ function End() {
 	Outer.GotoState('PlayerWalking');
 	if (bOnGround) {
 		Outer.ForceVelocity(Direction * LastSpeed);
+	} else {
+		LastSprintTime = Outer.WorldInfo.TimeSeconds;
 	}
 }
 
@@ -215,6 +233,7 @@ function Jump() {
 	Jumper.Velocity.Z = Jumper.JumpZ;
 	Jumper.SetPhysics(PHYS_Falling);
 	Outer.Mantle.RememberJump();
+	LastSprintTime = Outer.WorldInfo.TimeSeconds;
 }
 
 function HideCrouchFromPlayer() {
@@ -308,5 +327,5 @@ defaultproperties
 	UphillPull=2.5
 	Steering=4.0
 	SprintCancelTime=0.2
-	LandingGraceTime=0.25
+	GraceTime=0.25
 }
