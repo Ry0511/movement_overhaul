@@ -43,7 +43,7 @@ def run_make() -> None:
     try:
         _ = subprocess.run(
             (
-                BINARIES / "Borderlands.exe.unpacked.exe",
+                BINARIES / "Borderlands.exe",
                 "make",
                 "-NoPause",
                 "-ForceLogFlush",

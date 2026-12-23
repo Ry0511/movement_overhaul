@@ -1,0 +1,9 @@
+[project]
+name = "movement_overhaul"
+version = "0.1"
+authors = [{ name = "-Ry" }]
+description = "Adds sliding and mantling"
+
+[tool.sdkmod]
+name = "Movement Overhaul"
+supported_games = ["BL1"]
