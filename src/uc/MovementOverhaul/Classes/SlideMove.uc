@@ -10,6 +10,7 @@ const STALL_FRACTION = 0.3;
 const SCRAPE_FRACTION = 0.85;
 const LONG_SLIDE_STEEPNESS = 0.17;
 
+var bool bAllowed;
 var float TriggerSpeed;
 var float TriggerAlignment;
 var float BurstSpeed;
@@ -174,7 +175,8 @@ function Vector GetEntryVelocity() {
 }
 
 function bool CanStart(Vector EntryVelocity) {
-	return Outer.CanUseMoves()
+	return bAllowed
+	  && Outer.CanUseMoves()
 	  && Outer.Pawn.Physics == PHYS_Walking
 	  && VSize2D(EntryVelocity) >= TriggerSpeed;
 }
@@ -294,6 +296,7 @@ static final function float SmoothStep(float Alpha) {
 
 defaultproperties
 {
+	bAllowed=true
 	TriggerSpeed=300.0
 	TriggerAlignment=0.25
 	BurstSpeed=750.0

@@ -17,6 +17,7 @@ struct HandsPose {
 	var float Roll;
 };
 
+var bool bAllowed;
 var float BlendTime;
 var array<HandsPose> Poses;
 
@@ -76,7 +77,8 @@ function bool CanPose() {
 	local int HeldPose;
 
 	HeldPose = FindHeldPose();
-	return HeldPose != INDEX_NONE
+	return bAllowed
+	  && HeldPose != INDEX_NONE
 	  && (ArmsMesh == none || HeldPose == CurrentPose)
 	  && WillowWeapon(Outer.Pawn.Weapon).ZoomState == ZST_NotZoomed;
 }
@@ -155,6 +157,7 @@ function PlaceMesh(SkeletalMesh Mesh, Vector NewOrigin, Rotator NewRotation) {
 
 defaultproperties
 {
+	bAllowed=true
 	BlendTime=0.2
 	Poses(0)=(Hands="repeater_pistol",Forward=5.0,Right=-1.0,Up=-2.0,Pitch=0.0,Yaw=-1.0,Roll=4.0)
 	Poses(1)=(Hands="revolver_pistol",Forward=5.0,Right=-1.0,Up=-2.0,Pitch=0.0,Yaw=-1.0,Roll=4.0)

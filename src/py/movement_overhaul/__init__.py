@@ -8,6 +8,8 @@ from mods_base import ObjectFlags, build_mod, get_pc, hook, open_in_mod_dir
 from unrealsdk import find_all, find_class, find_object, load_package
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
+from .options import OPTIONS, apply_all_options
+
 if TYPE_CHECKING:
     from BL1.Engine import Pawn, SkeletalMesh
     from BL1.WillowGame import WillowGameInfo, WillowPlayerController
@@ -77,6 +79,7 @@ def on_enable() -> None:
             if cls.Outer == package:
                 cls.ObjectFlags |= ObjectFlags.KEEP_ALIVE
 
+    apply_all_options()
     set_controller_class_for_next_map(f"{PACKAGE}.{CONTROLLER}")
     place_const_mesh_origin.enable()
     set_const_walkable_floor_z.enable()
@@ -90,4 +93,4 @@ def on_disable() -> None:
     set_const_walkable_floor_z.disable()
 
 
-mod = build_mod(hooks=(), on_enable=on_enable, on_disable=on_disable)
+mod = build_mod(options=OPTIONS, hooks=(), on_enable=on_enable, on_disable=on_disable)

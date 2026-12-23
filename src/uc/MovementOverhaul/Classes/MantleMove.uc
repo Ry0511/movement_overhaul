@@ -13,6 +13,7 @@ const OVERSHOOT_LIMIT = 3.0;
 const LIP_UP_FRACTION = 0.25;
 const LIP_FORWARD_FRACTION = 0.35;
 
+var bool bAllowed;
 var float PushAlignment;
 var float RestTime;
 var float MaxFallSpeed;
@@ -122,7 +123,8 @@ function End() {
 ////////////////////////////////////////////////////////////////////////////////
 
 function bool CanStart() {
-	return bJumped
+	return bAllowed
+	  && bJumped
 	  && Outer.CanUseMoves()
 	  && Outer.Pawn.Physics == PHYS_Falling
 	  && !Outer.Pawn.bIsCrouched
@@ -240,6 +242,7 @@ static final function Vector Curve(
 
 defaultproperties
 {
+	bAllowed=true
 	PushAlignment=0.5
 	RestTime=0.2
 	MaxFallSpeed=500.0
