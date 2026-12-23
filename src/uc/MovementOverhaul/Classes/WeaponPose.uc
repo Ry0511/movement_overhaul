@@ -164,6 +164,6 @@ defaultproperties
 	Poses(2)=(Hands="patrol_smg",Forward=6.0,Right=-2.0,Up=-3.0,Pitch=1.0,Yaw=0.0,Roll=5.0)
 	Poses(3)=(Hands="combat_shotgun",Forward=3.0,Right=-2.0,Up=-3.0,Pitch=0.0,Yaw=1.0,Roll=6.0)
 	Poses(4)=(Hands="combat_rifle",Forward=-2.5,Right=-1.5,Up=-2.0,Pitch=0.0,Yaw=0.0,Roll=3.0)
-	Poses(5)=(Hands="sniper_rifle",Forward=0.0,Right=-0.5,Up=-3.0,Pitch=1.0,Yaw=0.0,Roll=5.0)
+	Poses(5)=(Hands="sniper_rifle",Forward=-3.5,Right=-0.5,Up=-2.0,Pitch=-1.0,Yaw=0.0,Roll=3.0)
 	Poses(6)=(Hands="rocket_launcher",Forward=9.0,Right=-15.0,Up=-5.0,Pitch=1.0,Yaw=0.0,Roll=12.0)
 }
