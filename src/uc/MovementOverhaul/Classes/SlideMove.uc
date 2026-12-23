@@ -128,6 +128,10 @@ function CarrySpeed(float DeltaTime) {
 	Outer.ForceVelocity(Direction * Lerp(Outer.Pawn.GroundSpeed, LastSpeed, Fade));
 }
 
+function IgnoreCrouch() {
+	LastDuck = Outer.bDuck;
+}
+
 function RememberLanding() {
 	bJustLanded = true;
 	LandingTime = Outer.WorldInfo.TimeSeconds;
@@ -180,7 +184,7 @@ function bool IsMovingForwards(Vector EntryVelocity) {
 	local Vector ViewDirection;
 
 	MoveDirection = HorizontalDirection(EntryVelocity);
-	ViewDirection = HorizontalDirection(vector(Outer.Rotation));
+	ViewDirection = Outer.FacingDirection();
 	return (MoveDirection Dot ViewDirection) >= TriggerAlignment;
 }
 
@@ -208,6 +212,7 @@ function Jump() {
 	Jumper.Velocity = Direction * LastSpeed;
 	Jumper.Velocity.Z = Jumper.JumpZ;
 	Jumper.SetPhysics(PHYS_Falling);
+	Outer.Mantle.RememberJump();
 }
 
 function HideCrouchFromPlayer() {

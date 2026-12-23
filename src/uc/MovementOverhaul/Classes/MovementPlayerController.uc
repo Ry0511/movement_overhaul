@@ -1,5 +1,4 @@
-class MovementPlayerController extends WillowPlayerController
-	dependson(LedgeFinder);
+class MovementPlayerController extends WillowPlayerController;
 
 ////////////////////////////////////////////////////////////////////////////////
 // | VARIABLES |
@@ -9,6 +8,8 @@ var bool bEnabled;
 var Pawn ForcedPawn;
 var SlideMove Slide;
 var SlopeGrip Grip;
+var MantleMove Mantle;
+var LedgeFinder Ledges;
 var WeaponBobFade BobFade;
 var WeaponPose Pose;
 
@@ -20,6 +21,8 @@ simulated event PostBeginPlay() {
 	super.PostBeginPlay();
 	Slide = new(self) class'SlideMove';
 	Grip = new(self) class'SlopeGrip';
+	Mantle = new(self) class'MantleMove';
+	Ledges = new(self) class'LedgeFinder';
 	BobFade = new(self) class'WeaponBobFade';
 	Pose = new(self) class'WeaponPose';
 }
@@ -56,6 +59,13 @@ function bool CanUseMoves() {
 	return true;
 }
 
+function Vector FacingDirection() {
+	local Rotator Facing;
+
+	Facing.Yaw = Rotation.Yaw;
+	return vector(Facing);
+}
+
 function ForceVelocity(Vector NewVelocity) {
 	if (ForcedPawn != Pawn) {
 		ReleaseVelocity();
@@ -85,7 +95,7 @@ state PlayerWalking {
 		byte AnalogPct
 	) {
 		ReleaseVelocity();
-		if (Slide.TryStart()) {
+		if (Slide.TryStart() || Mantle.TryStart(NewAccel)) {
 			ProcessMove(DeltaTime, NewAccel, DoubleClickMove, DeltaRot, AnalogPct);
 			return;
 		}
@@ -143,6 +153,29 @@ state Sliding extends PlayerWalking {
 }
 
 state Mantling extends PlayerWalking {
+	function ProcessMove(
+		float DeltaTime,
+		Vector NewAccel,
+		EDoubleClickDir DoubleClickMove,
+		Rotator DeltaRot,
+		byte AnalogPct
+	) {
+		Pawn.Acceleration = NewAccel;
+		Slide.IgnoreCrouch();
+		Mantle.Update(DeltaTime);
+		BobFade.Update(DeltaTime, false);
+		Pose.Update(DeltaTime, false);
+	}
+
+	event BeginState(name PreviousStateName) {
+		super.BeginState(PreviousStateName);
+		Mantle.Begin();
+	}
+
+	event EndState(name NextStateName) {
+		super.EndState(NextStateName);
+		Mantle.End();
+	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////
