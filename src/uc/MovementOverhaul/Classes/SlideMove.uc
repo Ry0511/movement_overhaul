@@ -99,7 +99,7 @@ function Update(float DeltaTime, Vector NewAccel) {
 	ApplyCollisions();
 	ApplySlope(DeltaTime);
 	Speed = CurrentSpeed();
-	if (Stalls >= MAX_STALLS || ElapsedTime >= HoldTime + FadeTime || Speed < MinSpeed) {
+	if (Stalls >= MAX_STALLS || ElapsedTime >= (HoldTime + FadeTime) || Speed < MinSpeed) {
 		End();
 		return;
 	}
@@ -159,7 +159,7 @@ function bool WasSprintPressed() {
 }
 
 function Vector GetEntryVelocity() {
-	if (Outer.WorldInfo.TimeSeconds - LandingTime <= LandingGraceTime
+	if ((Outer.WorldInfo.TimeSeconds - LandingTime) <= LandingGraceTime
 	  && VSize2D(LandingVelocity) > VSize2D(Outer.Pawn.Velocity)
 	) {
 		return LandingVelocity;
@@ -221,13 +221,13 @@ function ApplyCollisions() {
 	local float AchievedSpeed;
 
 	AchievedSpeed = VSize2D(Outer.Pawn.Velocity);
-	if (AchievedSpeed < STALL_FRACTION * LastSpeed) {
+	if (AchievedSpeed < (STALL_FRACTION * LastSpeed)) {
 		Stalls++;
 		return;
 	}
 
 	Stalls = 0;
-	if (AchievedSpeed < SCRAPE_FRACTION * LastSpeed) {
+	if (AchievedSpeed < (SCRAPE_FRACTION * LastSpeed)) {
 		Direction = HorizontalDirection(Outer.Pawn.Velocity);
 		SpeedChange -= LastSpeed - AchievedSpeed;
 	}
@@ -263,7 +263,7 @@ function float CurrentSpeed() {
 }
 
 function Steer(float DeltaTime, Vector NewAccel) {
-	Direction = Normal(Direction + Normal(NewAccel) * FMin(Steering * DeltaTime, 1.0));
+	Direction = Normal(Direction + (Normal(NewAccel) * FMin(Steering * DeltaTime, 1.0)));
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -277,7 +277,7 @@ static final function Vector HorizontalDirection(Vector V) {
 
 static final function float SmoothStep(float Alpha) {
 	Alpha = FClamp(Alpha, 0.0, 1.0);
-	return Alpha * Alpha * (3.0 - 2.0 * Alpha);
+	return Alpha * Alpha * (3.0 - (2.0 * Alpha));
 }
 
 ////////////////////////////////////////////////////////////////////////////////

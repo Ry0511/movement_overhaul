@@ -47,9 +47,9 @@ function Update(float DeltaTime, bool bPosed) {
 	}
 
 	if (Blend < Target) {
-		Blend = FMin(Blend + DeltaTime / BlendTime, Target);
+		Blend = FMin(Blend + (DeltaTime / BlendTime), Target);
 	} else {
-		Blend = FMax(Blend - DeltaTime / BlendTime, Target);
+		Blend = FMax(Blend - (DeltaTime / BlendTime), Target);
 	}
 
 	if (Blend == 0.0) {

@@ -33,9 +33,9 @@ function Update(float DeltaTime, bool bHoldStill) {
 		return;
 	}
 	if (Stillness < Target) {
-		Stillness = FMin(Stillness + DeltaTime / FadeTime, Target);
+		Stillness = FMin(Stillness + (DeltaTime / FadeTime), Target);
 	} else {
-		Stillness = FMax(Stillness - DeltaTime / FadeTime, Target);
+		Stillness = FMax(Stillness - (DeltaTime / FadeTime), Target);
 	}
 	ScaleBob(1.0 - Stillness);
 }
@@ -54,7 +54,7 @@ function FollowNewPawn() {
 
 function ScaleBob(float Fraction) {
 	FadedPawn.RemoveModifier(BobModifier, 'Bob');
-	BobModifier.Value = 1.0 - 1.0 / FMax(Fraction, SMALLEST_BOB);
+	BobModifier.Value = 1.0 - (1.0 / FMax(Fraction, SMALLEST_BOB));
 	FadedPawn.AddModifier(BobModifier, 'Bob');
 }
 
