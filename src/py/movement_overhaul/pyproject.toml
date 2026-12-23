@@ -1,9 +1,11 @@
 [project]
 name = "movement_overhaul"
-version = "0.1"
+version = "1.0"
 authors = [{ name = "-Ry" }]
-description = "Adds sliding and mantling"
+description = "Sliding and Mantling"
 
 [tool.sdkmod]
 name = "Movement Overhaul"
 supported_games = ["BL1"]
+download = "https://raw.githubusercontent.com/Ry0511/movement_overhaul/refs/heads/master/packaged/movement_overhaul.sdkmod"
+license = { name = "MIT", url = "https://choosealicense.com/licenses/mit/" }

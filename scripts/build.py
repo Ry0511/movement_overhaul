@@ -48,7 +48,7 @@ def run_make() -> None:
                 "-NoPause",
                 "-ForceLogFlush",
                 "-NoCompress",
-                "-Debug",
+                "-Release",
                 "-Unattended",
                 "-NoMovies",
                 "-Windowed",
