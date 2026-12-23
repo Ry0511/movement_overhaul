@@ -8,6 +8,7 @@ class MovementPlayerController extends WillowPlayerController
 var bool bEnabled;
 var Pawn ForcedPawn;
 var SlideMove Slide;
+var SlopeGrip Grip;
 var WeaponBobFade BobFade;
 var WeaponPose Pose;
 
@@ -18,6 +19,7 @@ var WeaponPose Pose;
 simulated event PostBeginPlay() {
 	super.PostBeginPlay();
 	Slide = new(self) class'SlideMove';
+	Grip = new(self) class'SlopeGrip';
 	BobFade = new(self) class'WeaponBobFade';
 	Pose = new(self) class'WeaponPose';
 }
@@ -31,6 +33,7 @@ function SetEnabled(bool bEnable) {
 	bEnabled = bEnable;
 	if (!bEnable) {
 		ReleaseVelocity();
+		Grip.LetGo();
 		Pose.PutBack();
 	}
 }
@@ -120,6 +123,12 @@ state Sliding extends PlayerWalking {
 	event BeginState(name PreviousStateName) {
 		super.BeginState(PreviousStateName);
 		StopSkidCameraLurch();
+		Grip.Begin();
+	}
+
+	event EndState(name NextStateName) {
+		super.EndState(NextStateName);
+		Grip.LetGo();
 	}
 
 	simulated exec function EndSprint() {

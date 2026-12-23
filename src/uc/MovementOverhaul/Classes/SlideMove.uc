@@ -8,7 +8,7 @@ class SlideMove extends Object
 const MAX_STALLS = 3;
 const STALL_FRACTION = 0.3;
 const SCRAPE_FRACTION = 0.85;
-const DOWNHILL_ACCELERATION = 20.0;
+const LONG_SLIDE_STEEPNESS = 0.17;
 
 var float TriggerSpeed;
 var float TriggerAlignment;
@@ -17,7 +17,8 @@ var float MinSpeed;
 var float MaxSpeed;
 var float HoldTime;
 var float FadeTime;
-var float SlopeGravity;
+var float DownhillPull;
+var float UphillPull;
 var float Steering;
 var float SprintCancelTime;
 var float LandingGraceTime;
@@ -82,7 +83,7 @@ function Update(float DeltaTime, Vector NewAccel) {
 	local float Speed;
 
 	LastDuck = Outer.bDuck;
-	if (!Outer.CanUseMoves() || Outer.Pawn.Physics != PHYS_Walking) {
+	if (!Outer.CanUseMoves() || !Outer.Grip.KeepOnGround(Direction)) {
 		End();
 		return;
 	}
@@ -107,6 +108,7 @@ function Update(float DeltaTime, Vector NewAccel) {
 	Steer(DeltaTime, NewAccel);
 	Outer.Pawn.ShouldCrouch(true);
 	Outer.ForceVelocity(Direction * Speed);
+	Outer.Grip.MoveEyesWithSlope(Direction * Speed, DeltaTime);
 	LastSpeed = Speed;
 }
 
@@ -237,15 +239,16 @@ function ApplySlope(float DeltaTime) {
 	local Vector Floor;
 	local Vector Downhill;
 	local float Steepness;
-	local float SlopeAcceleration;
+	local float Pull;
 
 	Floor = Outer.Pawn.Floor;
 	Downhill = Floor;
 	Downhill.Z = 0.0;
 	Steepness = Floor.Z * (Downhill Dot Direction);
-	SlopeAcceleration = -Outer.Pawn.GetGravityZ() * SlopeGravity * Steepness;
-	SpeedChange += SlopeAcceleration * DeltaTime;
-	if (SlopeAcceleration < DOWNHILL_ACCELERATION) {
+	Pull = (Steepness > 0.0) ? DownhillPull : UphillPull;
+	SpeedChange -= Outer.Pawn.GetGravityZ() * Pull * Steepness * DeltaTime;
+	SpeedChange = FMin(SpeedChange, MaxSpeed - StartSpeed);
+	if (Steepness < LONG_SLIDE_STEEPNESS) {
 		ElapsedTime += DeltaTime;
 	}
 }
@@ -290,10 +293,11 @@ defaultproperties
 	TriggerAlignment=0.25
 	BurstSpeed=750.0
 	MinSpeed=150.0
-	MaxSpeed=1400.0
+	MaxSpeed=1100.0
 	HoldTime=0.5
 	FadeTime=0.4
-	SlopeGravity=2.5
+	DownhillPull=1.25
+	UphillPull=2.5
 	Steering=4.0
 	SprintCancelTime=0.2
 	LandingGraceTime=0.25

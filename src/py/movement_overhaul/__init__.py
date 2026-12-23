@@ -9,7 +9,7 @@ from unrealsdk import find_all, find_class, find_object, load_package
 from unrealsdk.unreal import BoundFunction, UObject, WrappedStruct
 
 if TYPE_CHECKING:
-    from BL1.Engine import SkeletalMesh
+    from BL1.Engine import Pawn, SkeletalMesh
     from BL1.WillowGame import WillowGameInfo, WillowPlayerController
 
     class MovementPlayerController(WillowPlayerController):
@@ -60,6 +60,16 @@ def place_const_mesh_origin(
     mesh.RotOrigin = args.NewRotation
 
 
+@hook(f"{PACKAGE}.SlopeGrip:SetWalkableFloorZ")
+def set_const_walkable_floor_z(
+    _obj: UObject,
+    args: WrappedStruct,
+    _ret: Any,
+    _func: BoundFunction,
+) -> None:
+    cast("Pawn", args.Walker).WalkableFloorZ = args.NewFloorZ
+
+
 def on_enable() -> None:
     if not is_package_loaded():
         package = load_package(extract_package_from_sdkmod().as_posix())
@@ -69,6 +79,7 @@ def on_enable() -> None:
 
     set_controller_class_for_next_map(f"{PACKAGE}.{CONTROLLER}")
     place_const_mesh_origin.enable()
+    set_const_walkable_floor_z.enable()
     set_live_controller_enabled(True)
 
 
@@ -76,6 +87,7 @@ def on_disable() -> None:
     set_controller_class_for_next_map("WillowGame.WillowPlayerController")
     set_live_controller_enabled(False)
     place_const_mesh_origin.disable()
+    set_const_walkable_floor_z.disable()
 
 
 mod = build_mod(hooks=(), on_enable=on_enable, on_disable=on_disable)
