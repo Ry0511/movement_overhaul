@@ -11,6 +11,7 @@ var SlopeGrip Grip;
 var MantleMove Mantle;
 var LedgeFinder Ledges;
 var BunnyHop Hop;
+var AutoJump HeldJump;
 var WallFinder Walls;
 var AirStrafe Strafing;
 var WeaponHolster Holster;
@@ -28,6 +29,7 @@ simulated event PostBeginPlay() {
 	Mantle = new(self) class'MantleMove';
 	Ledges = new(self) class'LedgeFinder';
 	Hop = new(self) class'BunnyHop';
+	HeldJump = new(self) class'AutoJump';
 	Walls = new(self) class'WallFinder';
 	Strafing = new(self) class'AirStrafe';
 	Holster = new(self) class'WeaponHolster';
@@ -104,6 +106,7 @@ state PlayerWalking {
 	) {
 		ReleaseVelocity();
 		Hop.JumpIfPressedEarly();
+		HeldJump.HopWhileHeld();
 		if (Slide.TryStart() || Mantle.TryStart(NewAccel)) {
 			ProcessMove(DeltaTime, NewAccel, DoubleClickMove, DeltaRot, AnalogPct);
 			return;
@@ -122,6 +125,7 @@ state PlayerWalking {
 	function bool NotifyLanded(Vector HitNormal, Actor FloorActor) {
 		Slide.RememberLanding();
 		Hop.RememberLanding();
+		HeldJump.RememberLanding();
 		return super.NotifyLanded(HitNormal, FloorActor);
 	}
 
