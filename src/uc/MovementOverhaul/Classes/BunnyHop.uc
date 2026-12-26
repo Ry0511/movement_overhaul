@@ -5,26 +5,26 @@ class BunnyHop extends Object
 // | SETTINGS |
 ////////////////////////////////////////////////////////////////////////////////
 
+const TIMER_TOLERANCE = 0.001;
 const LEAST_EXTRA_SPEED = 10.0;
 const UNTOUCHED_FRACTION = 0.95;
 const GLANCING_FRACTION = 0.7;
 const HEAD_ON_FRACTION = 0.3;
 
 var bool bAllowed;
-var float EarlyPressTime;
-var float LatePressTime;
-var float FullyKeptSpeed;
-var float LostAboveOnLanding;
+var float TimingWindow;
 var float Steering;
 var float FullHeightSpeed;
 var float FlatHopSpeed;
 var float FlatHopRise;
+var float WeaponSettleTime;
 
 ////////////////////////////////////////////////////////////////////////////////
 // | IN THE AIR |
 ////////////////////////////////////////////////////////////////////////////////
 
 var float LastPressTime;
+var bool bPressedOnLastTick;
 var float AirSpeed;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -32,7 +32,7 @@ var float AirSpeed;
 ////////////////////////////////////////////////////////////////////////////////
 
 var bool bLanded;
-var bool bFirstTickOnGround;
+var bool bFirstChanceToHop;
 var float LandingTime;
 var float Speed;
 var Vector Direction;
@@ -46,14 +46,15 @@ function JumpIfPressedEarly() {
 		return;
 	}
 	if (Outer.Pawn.Physics == PHYS_Falling) {
-		if (Outer.bPressedJump) {
+		bPressedOnLastTick = Outer.bPressedJump;
+		if (bPressedOnLastTick) {
 			LastPressTime = Outer.WorldInfo.TimeSeconds;
 		}
 	} else if (Outer.Pawn.Physics == PHYS_Walking) {
 		if (WasPressedEarly()) {
 			Outer.bPressedJump = true;
 		}
-		LastPressTime = 0.0;
+		ForgetPress();
 	}
 }
 
@@ -62,10 +63,9 @@ function RememberLanding() {
 		return;
 	}
 	bLanded = true;
-	bFirstTickOnGround = true;
+	bFirstChanceToHop = true;
 	LandingTime = Outer.WorldInfo.TimeSeconds;
 	Speed = SpeedPastWall();
-	Speed -= FMax(Speed - FullyKeptSpeed, 0.0) * LostAboveOnLanding;
 	Direction = class'SlideMove'.static.HorizontalDirection(Outer.Pawn.Velocity);
 }
 
@@ -85,6 +85,12 @@ function Update(float DeltaTime, Vector NewAccel) {
 	}
 }
 
+function bool ShouldHoldWeaponStill() {
+	return CanHop()
+	  && (Outer.Pawn.Physics == PHYS_Falling
+	    || (Outer.WorldInfo.TimeSeconds - LandingTime) < WeaponSettleTime);
+}
+
 function RememberAirSpeed() {
 	AirSpeed = VSize2D(Outer.Pawn.Velocity);
 }
@@ -92,7 +98,12 @@ function RememberAirSpeed() {
 function Forget() {
 	bLanded = false;
 	AirSpeed = 0.0;
+	ForgetPress();
+}
+
+function ForgetPress() {
 	LastPressTime = 0.0;
+	bPressedOnLastTick = false;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -104,13 +115,15 @@ function bool CanHop() {
 }
 
 function bool WasPressedEarly() {
-	return LastPressTime > 0.0
-	  && (Outer.WorldInfo.TimeSeconds - LastPressTime) <= EarlyPressTime;
+	return bPressedOnLastTick || (LastPressTime > 0.0 && IsInTime(LastPressTime));
 }
 
 function bool IsTooLateToHop() {
-	return !bFirstTickOnGround
-	  && (Outer.WorldInfo.TimeSeconds - LandingTime) > LatePressTime;
+	return !bFirstChanceToHop && !IsInTime(LandingTime);
+}
+
+function bool IsInTime(float SinceTime) {
+	return (Outer.WorldInfo.TimeSeconds - SinceTime) <= (TimingWindow + TIMER_TOLERANCE);
 }
 
 function bool HasExtraSpeed() {
@@ -132,7 +145,7 @@ function KeepLandingSpeed(float DeltaTime, Vector NewAccel) {
 		return;
 	}
 
-	bFirstTickOnGround = false;
+	bFirstChanceToHop = Outer.HeldJump.IsRestingAtSpeed();
 	if (!Outer.Strafing.AppliesAt(Speed)) {
 		Direction = Normal(Direction + (Normal(NewAccel) * FMin(Steering * DeltaTime, 1.0)));
 	}
@@ -200,12 +213,10 @@ function float SpeedPastWall() {
 defaultproperties
 {
 	bAllowed=true
-	EarlyPressTime=0.15
-	LatePressTime=0.084
-	FullyKeptSpeed=1500.0
-	LostAboveOnLanding=0.25
+	TimingWindow=0.05
 	Steering=8.0
 	FullHeightSpeed=600.0
 	FlatHopSpeed=750.0
 	FlatHopRise=400.0
+	WeaponSettleTime=0.25
 }

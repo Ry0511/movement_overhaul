@@ -4,25 +4,36 @@ class AutoJump extends Object
 var bool bAllowed;
 var float ShortHopTime;
 var float RestAfterShortHop;
+var float SteepDegrees;
 
 var float LastHopTime;
 var float RestEndTime;
+var bool bLandedOnSteepSlope;
 
 function HopWhileHeld() {
 	if (Outer.Hop.CanHop()
 	  && IsJumpHeld()
 	  && Outer.Pawn.Physics == PHYS_Walking
-	  && Outer.WorldInfo.TimeSeconds >= RestEndTime
+	  && !IsResting()
 	) {
 		Outer.bPressedJump = true;
 		LastHopTime = Outer.WorldInfo.TimeSeconds;
 	}
 }
 
-function RememberLanding() {
+function RememberLanding(Vector FloorNormal) {
+	bLandedOnSteepSlope = FloorNormal.Z < Cos(SteepDegrees * DegToRad);
 	if ((Outer.WorldInfo.TimeSeconds - LastHopTime) < ShortHopTime) {
 		RestEndTime = Outer.WorldInfo.TimeSeconds + RestAfterShortHop;
 	}
+}
+
+function bool IsRestingAtSpeed() {
+	return IsResting() && IsJumpHeld() && !bLandedOnSteepSlope;
+}
+
+function bool IsResting() {
+	return Outer.WorldInfo.TimeSeconds < RestEndTime;
 }
 
 function bool IsJumpHeld() {
@@ -34,5 +45,6 @@ function bool IsJumpHeld() {
 defaultproperties
 {
 	ShortHopTime=0.4
-	RestAfterShortHop=0.2
+	RestAfterShortHop=0.084
+	SteepDegrees=30.0
 }

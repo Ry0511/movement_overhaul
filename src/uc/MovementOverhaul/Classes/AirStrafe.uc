@@ -50,18 +50,19 @@ function Brake(Vector KeyDirection, float Push) {
 }
 
 function Turn(Vector OldDirection, Vector KeyDirection, float Push) {
+	local Vector Pushed;
 	local Vector NewDirection;
 	local Vector NewVelocity;
 	local float OldSpeed;
 	local float TurnedRadians;
 	local float NewSpeed;
 
-	NewDirection = class'SlideMove'.static.HorizontalDirection(
-		Outer.Pawn.Velocity + (KeyDirection * Push)
-	);
+	Pushed = Outer.Pawn.Velocity + (KeyDirection * Push);
+	NewDirection = class'SlideMove'.static.HorizontalDirection(Pushed);
 	OldSpeed = VSize2D(Outer.Pawn.Velocity);
 	TurnedRadians = VSize(NewDirection - OldDirection);
 	NewSpeed = FMax(FMin(OldSpeed + (StrafeSpeed * TurnedRadians), GainLimit), OldSpeed);
+	NewSpeed = FMax(FMin(VSize2D(Pushed), StrafeSpeed), NewSpeed);
 
 	NewVelocity = NewDirection * NewSpeed;
 	NewVelocity.Z = Outer.Pawn.Velocity.Z;

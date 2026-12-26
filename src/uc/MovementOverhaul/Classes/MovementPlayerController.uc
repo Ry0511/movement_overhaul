@@ -117,7 +117,7 @@ state PlayerWalking {
 			Hop.RememberAirSpeed();
 			NewAccel = vect(0.0, 0.0, 0.0);
 		}
-		BobFade.Update(DeltaTime, false);
+		BobFade.Update(DeltaTime, Hop.ShouldHoldWeaponStill());
 		Pose.Update(DeltaTime, false);
 		super.ProcessMove(DeltaTime, NewAccel, DoubleClickMove, DeltaRot, AnalogPct);
 	}
@@ -125,7 +125,7 @@ state PlayerWalking {
 	function bool NotifyLanded(Vector HitNormal, Actor FloorActor) {
 		Slide.RememberLanding();
 		Hop.RememberLanding();
-		HeldJump.RememberLanding();
+		HeldJump.RememberLanding(HitNormal);
 		return super.NotifyLanded(HitNormal, FloorActor);
 	}
 
