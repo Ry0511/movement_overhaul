@@ -10,6 +10,8 @@ var SlideMove Slide;
 var SlopeGrip Grip;
 var MantleMove Mantle;
 var LedgeFinder Ledges;
+var BunnyHop Hop;
+var WallFinder Walls;
 var WeaponHolster Holster;
 var WeaponBobFade BobFade;
 var WeaponPose Pose;
@@ -24,6 +26,8 @@ simulated event PostBeginPlay() {
 	Grip = new(self) class'SlopeGrip';
 	Mantle = new(self) class'MantleMove';
 	Ledges = new(self) class'LedgeFinder';
+	Hop = new(self) class'BunnyHop';
+	Walls = new(self) class'WallFinder';
 	Holster = new(self) class'WeaponHolster';
 	BobFade = new(self) class'WeaponBobFade';
 	Pose = new(self) class'WeaponPose';
@@ -97,11 +101,13 @@ state PlayerWalking {
 		byte AnalogPct
 	) {
 		ReleaseVelocity();
+		Hop.JumpIfPressedEarly();
 		if (Slide.TryStart() || Mantle.TryStart(NewAccel)) {
 			ProcessMove(DeltaTime, NewAccel, DoubleClickMove, DeltaRot, AnalogPct);
 			return;
 		}
 		Slide.CarrySpeed(DeltaTime);
+		Hop.Update(DeltaTime, NewAccel);
 		BobFade.Update(DeltaTime, false);
 		Pose.Update(DeltaTime, false);
 		super.ProcessMove(DeltaTime, NewAccel, DoubleClickMove, DeltaRot, AnalogPct);
@@ -109,12 +115,14 @@ state PlayerWalking {
 
 	function bool NotifyLanded(Vector HitNormal, Actor FloorActor) {
 		Slide.RememberLanding();
+		Hop.RememberLanding();
 		return super.NotifyLanded(HitNormal, FloorActor);
 	}
 
 	event EndState(name NextStateName) {
 		super.EndState(NextStateName);
 		ReleaseVelocity();
+		Hop.Forget();
 	}
 }
 

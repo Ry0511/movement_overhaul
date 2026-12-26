@@ -46,6 +46,7 @@ TUNING: dict[str, tuple[str, dict[str | bool, Values]]] = {
             "Very Fast": {"ClimbSpeed": 900.0},
         },
     ),
+    "Bunny Hopping": ("BunnyHop", ALLOWED),
 }
 
 
@@ -57,7 +58,7 @@ def apply_option(option: BoolOption | SpinnerOption, choice: str | bool) -> None
 
 
 def apply_all_options() -> None:
-    for option in SLIDING + MANTLING:
+    for option in SLIDING + MANTLING + JUMPING:
         apply_option(option, option.value)
 
 
@@ -94,7 +95,12 @@ MANTLING: tuple[BoolOption | SpinnerOption, ...] = (
     ),
 )
 
+JUMPING: tuple[BoolOption | SpinnerOption, ...] = (
+    BoolOption("Bunny Hopping", True, on_change_while_enabled=apply_option),
+)
+
 OPTIONS = (
     NestedOption("Sliding Settings", SLIDING),
     NestedOption("Mantle Settings", MANTLING),
+    NestedOption("Jump Settings", JUMPING),
 )
