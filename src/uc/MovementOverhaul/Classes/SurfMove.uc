@@ -31,7 +31,7 @@ function bool TryRide(float DeltaTime) {
 }
 
 function bool CanRide() {
-	return Outer.CanUseMoves()
+	return Outer.Hop.CanHop()
 	  && Outer.Pawn.Physics == PHYS_Falling
 	  && Outer.CurrentLunge.Target == none;
 }

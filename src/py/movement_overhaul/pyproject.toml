@@ -1,8 +1,8 @@
 [project]
 name = "movement_overhaul"
-version = "1.0"
+version = "1.1"
 authors = [{ name = "-Ry" }]
-description = "Sliding and Mantling"
+description = "Sliding, Mantling, and Bunny Hopping"
 
 [tool.sdkmod]
 name = "Movement Overhaul"
