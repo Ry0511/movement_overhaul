@@ -12,26 +12,22 @@ from .options import OPTIONS, apply_all_options
 
 if TYPE_CHECKING:
     from BL1.Engine import Pawn, SkeletalMesh
-    from BL1.WillowGame import WillowGameInfo, WillowPlayerController
+    from BL1.WillowGame import WillowPlayerController
 
     class MovementPlayerController(WillowPlayerController):
         def SetEnabled(self, bEnable: bool) -> None: ...
 
 
-PACKAGE = "MovementOverhaul"
-CONTROLLER = "MovementPlayerController"
-
-
 def is_package_loaded() -> bool:
     try:
-        _ = find_object("Package", PACKAGE)
+        _ = find_object("Package", "MovementOverhaul")
     except ValueError:
         return False
     return True
 
 
 def extract_package_from_sdkmod() -> Path:
-    extracted = Path(gettempdir()) / f"{PACKAGE}.u"
+    extracted = Path(gettempdir()) / "MovementOverhaul.u"
     with open_in_mod_dir(Path(__file__).parent / extracted.name, binary=True) as packaged:
         _ = extracted.write_bytes(packaged.read())
     return extracted
@@ -39,18 +35,17 @@ def extract_package_from_sdkmod() -> Path:
 
 def set_controller_class_for_next_map(name: str) -> None:
     cls = find_class(name)
-    for game_info in ("WillowGame.WillowGameInfo", "WillowGame.WillowCoopGameInfo"):
-        defaults = cast("WillowGameInfo", find_class(game_info).ClassDefaultObject)
-        defaults.PlayerControllerClass = cls
+    find_class("WillowGameInfo").ClassDefaultObject.PlayerControllerClass = cls
+    find_class("WillowCoopGameInfo").ClassDefaultObject.PlayerControllerClass = cls
 
 
 def set_live_controller_enabled(enabled: bool) -> None:
     pc = get_pc(possibly_loading=True)
-    if pc is not None and pc.Class.Name == CONTROLLER:
+    if pc is not None and pc.Class.Name == "MovementPlayerController":
         cast("MovementPlayerController", pc).SetEnabled(enabled)
 
 
-@hook(f"{PACKAGE}.WeaponPose:PlaceMesh")
+@hook("MovementOverhaul.WeaponPose:PlaceMesh")
 def place_const_mesh_origin(
     _obj: UObject,
     args: WrappedStruct,
@@ -62,7 +57,7 @@ def place_const_mesh_origin(
     mesh.RotOrigin = args.NewRotation
 
 
-@hook(f"{PACKAGE}.SlopeGrip:SetWalkableFloorZ")
+@hook("MovementOverhaul.SlopeGrip:SetWalkableFloorZ")
 def set_const_walkable_floor_z(
     _obj: UObject,
     args: WrappedStruct,
@@ -80,17 +75,21 @@ def on_enable() -> None:
                 cls.ObjectFlags |= ObjectFlags.KEEP_ALIVE
 
     apply_all_options()
-    set_controller_class_for_next_map(f"{PACKAGE}.{CONTROLLER}")
-    place_const_mesh_origin.enable()
-    set_const_walkable_floor_z.enable()
+    set_controller_class_for_next_map("MovementOverhaul.MovementPlayerController")
     set_live_controller_enabled(True)
 
 
 def on_disable() -> None:
-    set_controller_class_for_next_map("WillowGame.WillowPlayerController")
+    set_controller_class_for_next_map("WillowPlayerController")
     set_live_controller_enabled(False)
-    place_const_mesh_origin.disable()
-    set_const_walkable_floor_z.disable()
 
 
-mod = build_mod(options=OPTIONS, hooks=(), on_enable=on_enable, on_disable=on_disable)
+mod = build_mod(
+    options=OPTIONS,
+    hooks=(
+        place_const_mesh_origin,
+        set_const_walkable_floor_z,
+    ),
+    on_enable=on_enable,
+    on_disable=on_disable,
+)
