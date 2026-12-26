@@ -47,6 +47,7 @@ TUNING: dict[str, tuple[str, dict[str | bool, Values]]] = {
         },
     ),
     "Bunny Hopping": ("BunnyHop", ALLOWED),
+    "Source Style Strafing": ("AirStrafe", ALLOWED),
 }
 
 
@@ -97,6 +98,7 @@ MANTLING: tuple[BoolOption | SpinnerOption, ...] = (
 
 JUMPING: tuple[BoolOption | SpinnerOption, ...] = (
     BoolOption("Bunny Hopping", True, on_change_while_enabled=apply_option),
+    BoolOption("Source Style Strafing", False, on_change_while_enabled=apply_option),
 )
 
 OPTIONS = (

@@ -85,6 +85,10 @@ function Update(float DeltaTime, Vector NewAccel) {
 	}
 }
 
+function RememberAirSpeed() {
+	AirSpeed = VSize2D(Outer.Pawn.Velocity);
+}
+
 function Forget() {
 	bLanded = false;
 	AirSpeed = 0.0;
@@ -129,7 +133,9 @@ function KeepLandingSpeed(float DeltaTime, Vector NewAccel) {
 	}
 
 	bFirstTickOnGround = false;
-	Direction = Normal(Direction + (Normal(NewAccel) * FMin(Steering * DeltaTime, 1.0)));
+	if (!Outer.Strafing.AppliesAt(Speed)) {
+		Direction = Normal(Direction + (Normal(NewAccel) * FMin(Steering * DeltaTime, 1.0)));
+	}
 	if (!Outer.bPressedJump || !TryHop()) {
 		Outer.ForceVelocity(Direction * Speed);
 	}

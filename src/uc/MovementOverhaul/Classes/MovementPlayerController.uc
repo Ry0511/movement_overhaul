@@ -12,6 +12,7 @@ var MantleMove Mantle;
 var LedgeFinder Ledges;
 var BunnyHop Hop;
 var WallFinder Walls;
+var AirStrafe Strafing;
 var WeaponHolster Holster;
 var WeaponBobFade BobFade;
 var WeaponPose Pose;
@@ -28,6 +29,7 @@ simulated event PostBeginPlay() {
 	Ledges = new(self) class'LedgeFinder';
 	Hop = new(self) class'BunnyHop';
 	Walls = new(self) class'WallFinder';
+	Strafing = new(self) class'AirStrafe';
 	Holster = new(self) class'WeaponHolster';
 	BobFade = new(self) class'WeaponBobFade';
 	Pose = new(self) class'WeaponPose';
@@ -108,6 +110,10 @@ state PlayerWalking {
 		}
 		Slide.CarrySpeed(DeltaTime);
 		Hop.Update(DeltaTime, NewAccel);
+		if (Strafing.TrySteer(DeltaTime, NewAccel)) {
+			Hop.RememberAirSpeed();
+			NewAccel = vect(0.0, 0.0, 0.0);
+		}
 		BobFade.Update(DeltaTime, false);
 		Pose.Update(DeltaTime, false);
 		super.ProcessMove(DeltaTime, NewAccel, DoubleClickMove, DeltaRot, AnalogPct);
