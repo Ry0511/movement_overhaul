@@ -10,6 +10,11 @@ var SlideMove Slide;
 var SlopeGrip Grip;
 var MantleMove Mantle;
 var LedgeFinder Ledges;
+var BunnyHop Hop;
+var AutoJump HeldJump;
+var WallFinder Walls;
+var AirStrafe Strafing;
+var SurfMove Surf;
 var WeaponHolster Holster;
 var WeaponBobFade BobFade;
 var WeaponPose Pose;
@@ -24,6 +29,11 @@ simulated event PostBeginPlay() {
 	Grip = new(self) class'SlopeGrip';
 	Mantle = new(self) class'MantleMove';
 	Ledges = new(self) class'LedgeFinder';
+	Hop = new(self) class'BunnyHop';
+	HeldJump = new(self) class'AutoJump';
+	Walls = new(self) class'WallFinder';
+	Strafing = new(self) class'AirStrafe';
+	Surf = new(self) class'SurfMove';
 	Holster = new(self) class'WeaponHolster';
 	BobFade = new(self) class'WeaponBobFade';
 	Pose = new(self) class'WeaponPose';
@@ -97,24 +107,37 @@ state PlayerWalking {
 		byte AnalogPct
 	) {
 		ReleaseVelocity();
+		Hop.JumpIfPressedEarly();
+		HeldJump.HopWhileHeld();
 		if (Slide.TryStart() || Mantle.TryStart(NewAccel)) {
 			ProcessMove(DeltaTime, NewAccel, DoubleClickMove, DeltaRot, AnalogPct);
 			return;
 		}
 		Slide.CarrySpeed(DeltaTime);
-		BobFade.Update(DeltaTime, false);
+		Hop.Update(DeltaTime, NewAccel);
+		if (Strafing.TrySteer(DeltaTime, NewAccel)) {
+			Hop.RememberAirSpeed();
+			NewAccel = vect(0.0, 0.0, 0.0);
+		}
+		if (Surf.TryRide(DeltaTime)) {
+			Hop.RememberAirSpeed();
+		}
+		BobFade.Update(DeltaTime, Hop.ShouldHoldWeaponStill());
 		Pose.Update(DeltaTime, false);
 		super.ProcessMove(DeltaTime, NewAccel, DoubleClickMove, DeltaRot, AnalogPct);
 	}
 
 	function bool NotifyLanded(Vector HitNormal, Actor FloorActor) {
 		Slide.RememberLanding();
+		Hop.RememberLanding();
+		HeldJump.RememberLanding(HitNormal);
 		return super.NotifyLanded(HitNormal, FloorActor);
 	}
 
 	event EndState(name NextStateName) {
 		super.EndState(NextStateName);
 		ReleaseVelocity();
+		Hop.Forget();
 	}
 }
 

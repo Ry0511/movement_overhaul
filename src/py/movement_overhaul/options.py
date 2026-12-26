@@ -46,6 +46,36 @@ TUNING: dict[str, tuple[str, dict[str | bool, Values]]] = {
             "Very Fast": {"ClimbSpeed": 900.0},
         },
     ),
+    "Bunny Hopping": ("BunnyHop", ALLOWED),
+    "Jump Timing": (
+        "BunnyHop",
+        {
+            "Easy": {"TimingWindow": 5 / 60},
+            "Normal": {"TimingWindow": 3 / 60},
+            "Hard": {"TimingWindow": 1 / 60},
+        },
+    ),
+    "Auto Jump": ("AutoJump", ALLOWED),
+    "Source Style Strafing": ("AirStrafe", ALLOWED),
+    "Strafe Minimum Speed": (
+        "AirStrafe",
+        {
+            "None": {"LeastSpeed": 0.0},
+            "Low": {"LeastSpeed": 700.0},
+            "Normal": {"LeastSpeed": 900.0},
+            "High": {"LeastSpeed": 1050.0},
+        },
+    ),
+    "Strafe Speed Gain": (
+        "AirStrafe",
+        {
+            "Off": {"GainLimit": 0.0},
+            "Low": {"GainLimit": 1000.0},
+            "Normal": {"GainLimit": 1250.0},
+            "High": {"GainLimit": 1500.0},
+            "Very High": {"GainLimit": 3500.0},
+        },
+    ),
 }
 
 
@@ -57,7 +87,7 @@ def apply_option(option: BoolOption | SpinnerOption, choice: str | bool) -> None
 
 
 def apply_all_options() -> None:
-    for option in SLIDING + MANTLING:
+    for option in SLIDING + MANTLING + JUMPING:
         apply_option(option, option.value)
 
 
@@ -94,7 +124,33 @@ MANTLING: tuple[BoolOption | SpinnerOption, ...] = (
     ),
 )
 
+JUMPING: tuple[BoolOption | SpinnerOption, ...] = (
+    BoolOption("Bunny Hopping", True, on_change_while_enabled=apply_option),
+    SpinnerOption(
+        "Jump Timing",
+        "Normal",
+        ["Easy", "Normal", "Hard"],
+        on_change_while_enabled=apply_option,
+    ),
+    BoolOption("Auto Jump", False, on_change_while_enabled=apply_option),
+    BoolOption("Source Style Strafing", False, on_change_while_enabled=apply_option),
+    SpinnerOption(
+        "Strafe Minimum Speed",
+        "Normal",
+        ["None", "Low", "Normal", "High"],
+        description="The speed you need before Source Style Strafing takes effect",
+        on_change_while_enabled=apply_option,
+    ),
+    SpinnerOption(
+        "Strafe Speed Gain",
+        "Normal",
+        ["Off", "Low", "Normal", "High", "Very High"],
+        on_change_while_enabled=apply_option,
+    ),
+)
+
 OPTIONS = (
     NestedOption("Sliding Settings", SLIDING),
     NestedOption("Mantle Settings", MANTLING),
+    NestedOption("Jump Settings", JUMPING),
 )
