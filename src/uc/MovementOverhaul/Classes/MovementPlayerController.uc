@@ -14,6 +14,7 @@ var BunnyHop Hop;
 var AutoJump HeldJump;
 var WallFinder Walls;
 var AirStrafe Strafing;
+var SurfMove Surf;
 var WeaponHolster Holster;
 var WeaponBobFade BobFade;
 var WeaponPose Pose;
@@ -32,6 +33,7 @@ simulated event PostBeginPlay() {
 	HeldJump = new(self) class'AutoJump';
 	Walls = new(self) class'WallFinder';
 	Strafing = new(self) class'AirStrafe';
+	Surf = new(self) class'SurfMove';
 	Holster = new(self) class'WeaponHolster';
 	BobFade = new(self) class'WeaponBobFade';
 	Pose = new(self) class'WeaponPose';
@@ -116,6 +118,9 @@ state PlayerWalking {
 		if (Strafing.TrySteer(DeltaTime, NewAccel)) {
 			Hop.RememberAirSpeed();
 			NewAccel = vect(0.0, 0.0, 0.0);
+		}
+		if (Surf.TryRide(DeltaTime)) {
+			Hop.RememberAirSpeed();
 		}
 		BobFade.Update(DeltaTime, Hop.ShouldHoldWeaponStill());
 		Pose.Update(DeltaTime, false);
