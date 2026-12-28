@@ -6,6 +6,7 @@ class MovementPlayerController extends WillowPlayerController;
 
 var bool bEnabled;
 var Pawn ForcedPawn;
+var float MoveStartTime;
 var SlideMove Slide;
 var SlopeGrip Grip;
 var MantleMove Mantle;
@@ -95,6 +96,46 @@ function ReleaseVelocity() {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+// | CORRECTIONS FROM THE HOST |
+////////////////////////////////////////////////////////////////////////////////
+
+unreliable client function LongClientAdjustPosition(
+	float TimeStamp,
+	name NewState,
+	EPhysics newPhysics,
+	float NewLocX,
+	float NewLocY,
+	float NewLocZ,
+	float NewVelX,
+	float NewVelY,
+	float NewVelZ,
+	Actor NewBase,
+	float NewFloorX,
+	float NewFloorY,
+	float NewFloorZ
+) {
+	if (TimeStamp < MoveStartTime) {
+		ClientAckGoodMove(TimeStamp);
+		return;
+	}
+	super.LongClientAdjustPosition(
+		TimeStamp,
+		NewState,
+		newPhysics,
+		NewLocX,
+		NewLocY,
+		NewLocZ,
+		NewVelX,
+		NewVelY,
+		NewVelZ,
+		NewBase,
+		NewFloorX,
+		NewFloorY,
+		NewFloorZ
+	);
+}
+
+////////////////////////////////////////////////////////////////////////////////
 // | STATES |
 ////////////////////////////////////////////////////////////////////////////////
 
@@ -163,12 +204,14 @@ state Sliding extends PlayerWalking {
 
 	event BeginState(name PreviousStateName) {
 		super.BeginState(PreviousStateName);
+		MoveStartTime = WorldInfo.TimeSeconds;
 		StopSkidCameraLurch();
 		Grip.Begin();
 	}
 
 	event EndState(name NextStateName) {
 		super.EndState(NextStateName);
+		MoveStartTime = 0.0;
 		Grip.LetGo();
 	}
 
@@ -200,12 +243,14 @@ state Mantling extends PlayerWalking {
 
 	event BeginState(name PreviousStateName) {
 		super.BeginState(PreviousStateName);
+		MoveStartTime = WorldInfo.TimeSeconds;
 		Mantle.Begin();
 		Holster.Lower();
 	}
 
 	event EndState(name NextStateName) {
 		super.EndState(NextStateName);
+		MoveStartTime = 0.0;
 		Mantle.End();
 		Holster.Raise();
 	}
