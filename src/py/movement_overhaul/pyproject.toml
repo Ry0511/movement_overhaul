@@ -1,6 +1,6 @@
 [project]
 name = "movement_overhaul"
-version = "1.2"
+version = "1.3"
 authors = [{ name = "-Ry" }]
 description = "Sliding, Mantling, and Bunny Hopping"
 
