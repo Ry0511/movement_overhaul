@@ -99,6 +99,13 @@ function ReleaseVelocity() {
 ////////////////////////////////////////////////////////////////////////////////
 
 state PlayerWalking {
+	function PlayerMove(float DeltaTime) {
+		if (GetStateName() == 'PlayerWalking') {
+			HeldJump.HopWhileHeld();
+		}
+		super.PlayerMove(DeltaTime);
+	}
+
 	function ProcessMove(
 		float DeltaTime,
 		Vector NewAccel,
@@ -108,7 +115,6 @@ state PlayerWalking {
 	) {
 		ReleaseVelocity();
 		Hop.JumpIfPressedEarly();
-		HeldJump.HopWhileHeld();
 		if (Slide.TryStart() || Mantle.TryStart(NewAccel)) {
 			ProcessMove(DeltaTime, NewAccel, DoubleClickMove, DeltaRot, AnalogPct);
 			return;
