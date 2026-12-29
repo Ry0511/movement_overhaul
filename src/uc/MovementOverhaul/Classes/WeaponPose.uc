@@ -39,6 +39,10 @@ var Vector HandLocation;
 function Update(float DeltaTime, bool bPosed) {
 	local float Target;
 
+	if (!Outer.IsLocalPlayerController()) {
+		return;
+	}
+
 	Target = (bPosed && CanPose()) ? 1.0 : 0.0;
 	if (Blend == Target) {
 		return;
